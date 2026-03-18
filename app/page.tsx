@@ -2,12 +2,15 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, History as HistoryIcon } from "lucide-react";
+import { Sparkles, History as HistoryIcon, Layout } from "lucide-react";
 import SearchBar from "./components/SearchBar";
+import GradientText from "./components/GradientText";
+import ShinyText from "./components/ShinyText";
 import ProposalCard from "./components/ProposalCard";
 import HistoryCard from "./components/HistoryCard";
 import LoadingAnimation from "./components/LoadingAnimation";
 import { VenueProposal, SearchRecord } from "@/lib/firestore";
+import { Badge } from "@/components/ui/badge";
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -30,6 +33,17 @@ export default function Home() {
     }
   };
 
+  useEffect(() => {
+    if (loading) {
+      setTimeout(() => {
+        const section = document.getElementById("loading-section");
+        if (section) {
+          section.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 100);
+    }
+  }, [loading]);
+
   const handleSearch = async (prompt: string) => {
     setLoading(true);
     setProposal(null);
@@ -45,50 +59,70 @@ export default function Home() {
       fetchHistory(); // Refresh history
     } catch (error) {
       console.error("Search failed:", error);
-      alert("Something went wrong. Please check your API keys.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 selection:bg-blue-500/30">
-      {/* Background patterns */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden opacity-30">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-500/20 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-500/20 rounded-full blur-[120px]" />
+    <main className="min-h-screen relative overflow-hidden bg-zinc-950 text-white selection:bg-blue-500/30 font-sans">
+      {/* Mesh Gradient Background */}
+      <div className="absolute inset-0 z-0">
+        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-blue-600/20 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-purple-600/10 rounded-full blur-[120px]" />
+        <div className="absolute top-[20%] right-[10%] w-[30%] h-[30%] bg-indigo-600/15 rounded-full blur-[100px]" />
       </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-6 py-20">
-        {/* Header */}
-        <header className="text-center mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-widest mb-6 border border-blue-100 dark:border-blue-900/50"
+      {/* Grid Pattern */}
+      <div className="absolute inset-0 z-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none" />
+      <div className="absolute inset-0 z-0 bg-white/[0.01] pointer-events-none" />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-6 py-8 md:py-16">
+        {/* Navigation / Top Bar */}
+        <nav className="flex justify-between items-center mb-12">
+          <div className="flex items-center gap-2 font-black text-2xl tracking-tighter">
+            <div className="w-8 h-8 bg-white text-black flex items-center justify-center rounded-lg rotate-12">
+              <Sparkles size={18} fill="currentColor" />
+            </div>
+            EVENT CONCIERGE.
+          </div>
+          <a 
+            href="https://github.com/ashmitrana24" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="hover:opacity-80 transition-opacity"
           >
-            <Sparkles size={14} />
-            AI-Powered Planning
-          </motion.div>
+            <Badge variant="outline" className="border-white/10 px-4 py-1 rounded-full text-zinc-400 font-medium cursor-pointer">
+              <ShinyText text="ENGINEERED BY ASHMIT RANA" speed={2} color="#a1a1aa" shineColor="#ffffff" />
+            </Badge>
+          </a>
+        </nav>
+
+        {/* Hero Section */}
+        <header className="text-center mb-12">
           <motion.h1
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-5xl md:text-7xl font-bold tracking-tight mb-6"
+            className="text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter mb-6 leading-[0.85]"
           >
-            Your Personal <br />
-            <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              Event Concierge
-            </span>
+            <ShinyText text="PLAN THE" speed={2} color="#b5b5b5" shineColor="#ffffff" /> <br />
+            <GradientText
+              colors={["#5227FF", "#FF9FFC", "#B19EEF"]}
+              animationSpeed={8}
+              showBorder={false}
+              className="inline-block"
+            >
+              IMPOSSIBLE.
+            </GradientText>
           </motion.h1>
           <motion.p
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-xl text-zinc-500 dark:text-zinc-400 max-w-2xl mx-auto"
+            transition={{ delay: 0.1 }}
+            className="text-lg md:text-xl text-zinc-400 max-w-2xl mx-auto font-medium"
           >
-            Describe your corporate offsite or retreat in natural language. 
-            Our AI finds the perfect venue and drafts a proposal in seconds.
+            Your AI-first concierge for corporate offsites, luxury retreats, 
+            and global events. Just speak your vision.
           </motion.p>
         </header>
 
@@ -102,21 +136,26 @@ export default function Home() {
           {loading ? (
             <motion.div
               key="loading"
+              id="loading-section"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              className="py-12 scroll-mt-20"
             >
               <LoadingAnimation />
             </motion.div>
           ) : proposal ? (
             <motion.div
               key="proposal"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -40 }}
+              className="scroll-mt-20"
+              id="result"
             >
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold">Your Venue Proposal</h2>
+              <div className="flex flex-col items-center mb-12">
+                <div className="w-px h-16 bg-gradient-to-b from-blue-500/50 to-transparent mb-6" />
+                <h2 className="text-3xl font-black tracking-tight uppercase">The Unveiling</h2>
               </div>
               <ProposalCard proposal={proposal} />
             </motion.div>
@@ -128,18 +167,26 @@ export default function Home() {
           <motion.section
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="mt-20 max-w-3xl mx-auto"
+            className="mt-40"
           >
-            <div className="flex items-center gap-3 mb-8 border-b border-zinc-100 dark:border-zinc-800 pb-4">
-              <HistoryIcon className="text-zinc-400" size={20} />
-              <h2 className="text-xl font-bold">Recent Inquiries</h2>
+            <div className="flex items-center justify-between mb-12 border-b border-white/5 pb-6">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-white/5">
+                  <Layout className="text-blue-400" size={20} />
+                </div>
+                <h2 className="text-2xl font-bold tracking-tight">Recent Archives</h2>
+              </div>
+              <span className="text-xs text-zinc-500 font-bold uppercase tracking-widest">{history.length} Saved Plans</span>
             </div>
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {history.map((record) => (
                 <HistoryCard
                   key={record.id}
                   record={record}
-                  onClick={() => setProposal(record.result)}
+                  onClick={() => {
+                    setProposal(record.result);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                 />
               ))}
             </div>
@@ -147,8 +194,14 @@ export default function Home() {
         )}
       </div>
 
-      <footer className="relative z-10 py-12 border-t border-zinc-100 dark:border-zinc-900 text-center text-zinc-500 text-sm">
-        <p>© 2026 AI Event Concierge • Built for Corporate Excellence</p>
+      <footer className="relative z-10 py-20 border-t border-white/5 text-center">
+        <div className="flex items-center justify-center gap-2 font-black text-sm tracking-tighter opacity-50 mb-4">
+          <Layout size={14} />
+          EVENT CONCIERGE.
+        </div>
+        <p className="text-zinc-500 text-xs font-bold uppercase tracking-widest">
+          © 2026 PREMIER CORPORATE PLANNING • SYSTEM 01
+        </p>
       </footer>
     </main>
   );

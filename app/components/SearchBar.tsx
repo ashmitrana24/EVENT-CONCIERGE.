@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Loader2 } from "lucide-react";
+import { Search, Loader2, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { motion } from "framer-motion";
+import BorderGlow from "./BorderGlow";
 
 interface SearchBarProps {
   onSearch: (prompt: string) => void;
@@ -18,60 +23,86 @@ export default function SearchBar({ onSearch, isLoading }: SearchBarProps) {
     }
   };
 
+  const examples = [
+    "Beachfront team building for 25 people in Bali",
+    "Luxury product launch in Paris for 50 VIPs",
+    "Mountain retreat for a 10-person leadership team"
+  ];
+
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-3xl mx-auto">
-      <div className="relative group">
-        <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>
-        <div className="relative flex items-center bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm">
-          <div className="pl-4 text-zinc-400">
-            <Search size={20} />
+    <div className="w-full max-w-4xl mx-auto">
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <BorderGlow
+          edgeSensitivity={30}
+          glowColor="40 80 80"
+          backgroundColor="#060010"
+          borderRadius={28}
+          glowRadius={40}
+          glowIntensity={1}
+          coneSpread={25}
+          animated={false}
+          colors={['#c084fc', '#f472b6', '#38bdf8']}
+          className="shadow-2xl"
+        >
+          <div className="p-4 flex flex-col gap-4">
+            <div className="flex items-start gap-4">
+              <div className="p-3 rounded-2xl bg-blue-500/10 text-blue-400 mt-1">
+                <Search size={22} />
+              </div>
+              <Textarea
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSubmit(e);
+                  }
+                }}
+                placeholder="Where should we take the team next?"
+                className="flex-1 bg-transparent border-none text-xl resize-none min-h-[120px] focus-visible:ring-0 placeholder:text-zinc-600 p-2"
+                disabled={isLoading}
+              />
+            </div>
+            
+            <div className="flex items-center justify-between pt-2 border-t border-white/5">
+              <div className="flex gap-2 items-center text-xs text-zinc-500">
+                <Sparkles size={14} className="text-blue-500" />
+                <span>AI-assisted planning</span>
+              </div>
+              <Button
+                onClick={handleSubmit}
+                disabled={isLoading || !prompt.trim()}
+                className="rounded-2xl px-8 h-12 bg-white text-black hover:bg-zinc-200 transition-all font-bold gap-2 active:scale-95 transition-transform"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="animate-spin" size={18} />
+                    <span>Consulting Concierge...</span>
+                  </>
+                ) : (
+                  <span>Plan Now</span>
+                )}
+              </Button>
+            </div>
           </div>
-          <textarea
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSubmit(e);
-              }
-            }}
-            placeholder="Describe your event (e.g., '10-person leadership retreat in the mountains for 3 days...')"
-            className="w-full p-4 bg-transparent border-none focus:ring-0 text-lg resize-none min-h-[100px] outline-none"
-            disabled={isLoading}
-          />
-          <button
-            type="submit"
-            disabled={isLoading || !prompt.trim()}
-            className="absolute right-3 bottom-3 px-6 py-2 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-xl font-medium hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+        </BorderGlow>
+      </motion.div>
+
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        {examples.map((ex, i) => (
+          <Badge
+            key={i}
+            variant="outline"
+            className="cursor-pointer bg-white/5 hover:bg-white/10 border-white/5 text-zinc-400 hover:text-white px-4 py-1.5 rounded-full transition-all text-xs border"
+            onClick={() => setPrompt(ex)}
           >
-            {isLoading ? (
-              <>
-                <Loader2 className="animate-spin" size={18} />
-                <span>Thinking...</span>
-              </>
-            ) : (
-              <span>Plan Event</span>
-            )}
-          </button>
-        </div>
+            {ex}
+          </Badge>
+        ))}
       </div>
-      <div className="mt-4 flex gap-2 text-xs text-zinc-500 overflow-x-auto pb-2">
-        <span className="font-semibold uppercase tracking-wider text-zinc-400">Try:</span>
-        <button 
-          type="button"
-          onClick={() => setPrompt("Beachfront team building for 25 people in Bali, focusing on wellness")} 
-          className="hover:text-blue-500 whitespace-nowrap"
-        >
-          "Beachfront team building..."
-        </button>
-        <button 
-          type="button"
-          onClick={() => setPrompt("Luxury product launch in Paris for 50 VIPs, evening event")} 
-          className="hover:text-blue-500 whitespace-nowrap"
-        >
-          "Luxury product launch..."
-        </button>
-      </div>
-    </form>
+    </div>
   );
 }

@@ -22,7 +22,8 @@ export async function POST(req: NextRequest) {
       {
         "venueName": "Name of the venue",
         "location": "City, State/Country",
-        "estimatedCost": "Estimated total cost or range (e.g., $3,000 - $5,000)",
+        "estimatedCostUSD": "Estimated total cost in USD (e.g., $3,000 - $5,000)",
+        "estimatedCostINR": "Estimated total cost in INR (e.g., ₹2,50,000 - ₹4,00,000)",
         "whyItFits": "A brief explanation of why this venue is ideal for the specific request",
         "highlights": ["3-4 bullet points of specific features"]
       }

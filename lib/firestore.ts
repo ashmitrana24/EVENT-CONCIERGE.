@@ -12,9 +12,11 @@ import { db } from "./firebase";
 export interface VenueProposal {
   venueName: string;
   location: string;
-  estimatedCost: string;
+  estimatedCostUSD: string;
+  estimatedCostINR: string;
   whyItFits: string;
   highlights: string[];
+  estimatedCost?: string; // Legacy field
 }
 
 export interface SearchRecord {
